@@ -9,12 +9,9 @@ app.use(express.json());
 const PORT = process.env.PORT || 5000;
 
 /** ------------------- Postgres Setup ------------------- */
+// Use the full connection string from Railway Shared Variables
 const pgPool = new Pool({
-  user: process.env.POSTGRES_USER,
-  host: 'postgres', // matches service name in docker-compose
-  database: process.env.POSTGRES_DB,
-  password: process.env.POSTGRES_PASSWORD,
-  port: 5432,
+  connectionString: process.env.POSTGRES_URL, // e.g., postgresql://user:pass@host:port/dbname
 });
 
 pgPool.connect()
@@ -22,9 +19,11 @@ pgPool.connect()
   .catch(err => console.error('❌ Postgres connection error:', err));
 
 /** ------------------- MongoDB Setup ------------------- */
-const mongoUri = `mongodb://${process.env.MONGO_USER}:${process.env.MONGO_PASSWORD}@mongo:27017/admin`;
-
-mongoose.connect(mongoUri)
+// Use the full connection string from Railway Shared Variables
+mongoose.connect(process.env.MONGO_URI, {
+  useNewUrlParser: true,
+  useUnifiedTopology: true,
+})
   .then(() => console.log('✅ Connected to MongoDB'))
   .catch(err => console.error('❌ MongoDB connection error:', err));
 
@@ -38,7 +37,7 @@ const User = mongoose.model('User', UserSchema);
 /** ------------------- Routes ------------------- */
 // Test route
 app.get('/', (req, res) => {
-  res.send('Hello from Dockerized Node.js adddpp!');
+  res.send('Hello from Railway Node.js app!');
 });
 
 // PostgreSQL test
