@@ -1,0 +1,52 @@
+version: "3.9"
+
+services:
+  nodejs-app:
+    build: .
+    container_name: backend-nodejs
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+      - mongo
+    networks:
+      - backend-network
+
+  postgres:
+    image: postgres:16
+    container_name: backend-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - backend-network
+
+  mongo:
+    image: mongo:7
+    container_name: backend-mongo
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodata:/data/db
+    networks:
+      - backend-network
+
+volumes:
+  pgdata:
+  mongodata:
+
+networks:
+  backend-network:
+    driver: bridge
